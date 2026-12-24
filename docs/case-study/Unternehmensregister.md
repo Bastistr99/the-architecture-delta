@@ -1,13 +1,14 @@
 # The Architecture Delta · Unternehmensregister
 
-**Aktueller Stand v0.1 · Arbeitsentwurf vom 23.12.2026**
-Die deutsche Energie- und Infrastrukturgruppe ist vollständig fiktiv. Chapter 0 sieht eine Freigabe vor, bevor der Ausgangsstand eingefroren wird. Diese Freigabe steht aus.
+**Aktueller Stand v0.2 · Freigegebene Baseline vom 23.12.2026**
+Die deutsche Energie- und Infrastrukturgruppe ist vollständig fiktiv. Für Website und neue Experimente gilt das [Unternehmensprofil v0.2](Unternehmensprofil-v0.2.md) zusammen mit diesem Register. v0.1 bleibt als historischer Stand erhalten.
 
 ## Versionsverlauf
 
 | Datum | Eintrag | Version | Gegenstand und Begründung | Nachweis |
 | --- | --- | --- | --- | --- |
 | 23.12.2026 | D-001 | Erstaufnahme → v0.1 | Ausgangslage für spätere Vergleiche erfasst. Alle vier Bereiche bleiben inhaltlich unverändert. | Chapter 0, Abschnitte 01–07. Abgleich mit der [Startseite](../../src/pages/index.astro) bei Git-Stand 58dceb7. |
+| 23.12.2026 | D-002 | v0.1 → v0.2 | Falkenried Energy Systems SE als gemeinsame Grundlage für Website und Versuche übernommen. | Redaktionelle Freigabe vom 23.12.2026 und [Änderungsnachweis](Unternehmensprofil-v0.2.md). Keine Messung. |
 
 Quelle im übergeordneten Projektordner ist „Enterprise AI Transformation — Chapter 0.md“, Arbeitsentwurf v0.1. SHA-256 der gelesenen Fassung ist `d8d946864ae09516e11f41deaad485ffdd7a3ffb0ae32af38ef9c5a59ab79790`.
 
@@ -65,6 +66,35 @@ Der Vorstand erwartet messbaren Nutzen. Der CIO soll die Modernisierung beschleu
 ### Offene Festlegungen
 
 Name, Gründungsdatum, Finanzzahlen und Rechtsstruktur bleiben offen. Österreich, Polen und Benelux sind Vorschläge. Für Stückzahlen, Durchlaufzeiten und Ausschussquoten gibt es noch keine festgelegten Ausgangswerte.
+
+## v0.2 · Szenarioannahmen
+
+Vorgänger ist v0.1. Unveränderte Angaben gelten fort. Das [Unternehmensprofil v0.2](Unternehmensprofil-v0.2.md) legt die Geschichte ab 1974, Eigentumsverhältnisse, Rollen, Finanzzahlen und Planwerte fest.
+
+### Organisation
+
+| Standort | Mitarbeitende | Schwerpunkt |
+| --- | ---: | --- |
+| Region Stuttgart | 2.500 | Konzernfunktionen, Engineering, Entwicklung und Hauptwerk |
+| Nürnberg | 800 | Komponenten und Schaltschränke |
+| Leipzig | 600 | Montage, Logistik und Ersatzteile |
+| Wien | 350 | Vertrieb, Engineering und Service |
+| Breslau | 450 | Engineering und Außendienst |
+| Rotterdam | 200 | Anlagenbetrieb und Industrieprojekte |
+| Antwerpen | 100 | Anlagenbetrieb und Service |
+| **Gesamt** | **5.000** | **3.900 in Deutschland, 1.100 im europäischen Ausland** |
+
+Falkenried Energy Systems SE hat ihren Sitz in der Region Stuttgart. Die bisherige Berichtsstruktur bleibt erhalten. Die 180 Beschäftigten der sechs IT-Teams sind in der Gesamtzahl enthalten.
+
+### Ergänzungen zum Vorgänger
+
+- Geschäftsmodell · Die vier Bereiche bleiben bestehen. Der angenommene Konzernumsatz 2026 beträgt 1.350 Mio. Euro, das EBIT 67,5 Mio. Euro.
+- Prozesse · Sechs Übergaben konkretisieren den Pumpenfall. Beide Vertragswege bleiben erhalten.
+- Systeme · Die bestehende IT-Landschaft bleibt erhalten. Die Zuordnung zu Prozessschritten und das IT-Jahresbudget von 40,5 Mio. Euro ergänzen sie.
+
+### Offene Festlegungen
+
+Offen bleiben die Rechtsformen der Tochtergesellschaften, die verbindlichen Quellen für Verträge und Vollmachten sowie Stückzahlen, Durchlaufzeiten, Ausschussquoten und Fehlerkosten.
 
 ## Experimentregister
 

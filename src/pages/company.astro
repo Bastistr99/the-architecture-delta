@@ -1,54 +1,133 @@
 ---
 import Site from '../layouts/Site.astro';
 import Locations from '../components/Locations.astro';
+import OrgChart from '../components/OrgChart.astro';
+import TeamBudget from '../components/TeamBudget.astro';
 import Plant from '../components/Plant.astro';
 import daten from '../assets/datenfluss.svg?url';
 import { company, home } from '../lib/company';
+import { scenario as s } from '../lib/scenario';
 
-const title = 'The Company · The Architecture Delta';
-const description = `Wie eine fiktive Energiegruppe mit ${company.headcount} Mitarbeitenden Anlagen plant, baut und betreibt. Ein Blick in die Werke, die Organisation und die IT.`;
+const title = 'The Company · ' + s.name + ' · Fiktive Fallstudie';
+const description = `Fiktives Unternehmensprofil ${s.version}. Geschichte, Standorte, Geschäftsmodell und IT von ${s.name}.`;
 const chapters = [
-  ['modell','Geschäftsmodell'], ['prozess','Wertschöpfung'],
-  ['organisation','Organisation'], ['it','IT-Landschaft'],
+  ['geschichte','Geschichte'], ['modell','Geschäft & Zahlen'], ['organisation','Organigramm'],
+  ['it','IT & Budget'], ['prozess','Praxisfall'],
 ];
 ---
 <Site {title} {description} isCompany>
-  <div class="hero">
-    <div>
-      <div class="label">Chapter 0 · Fiktive Fallstudie</div>
-      <h1>The Company</h1>
-      <p>Die Gruppe baut Energieanlagen und betreibt einen Teil davon selbst. An einem Auftrag für Prozesswärme zeige ich, wie die Arbeit in den Werken mit Entscheidungen im Service zusammenhängt.</p>
-      <div class="version">{company.version} · {company.status}</div>
+  <div class="overview">
+    <div class="intro">
+      <div class="label">The Company · Fiktives Szenario {s.version}</div>
+      <h1>{s.name}</h1>
+      <p class="lead">Vom Anlagenbauer zum Wärmeversorger</p>
+      <p>Die Gruppe aus der Region Stuttgart plant, baut und wartet industrielle Energieanlagen. Bei einem Teil der Projekte bleibt sie selbst Eigentümerin und liefert ihren Kunden über Jahre Wärme.</p>
+      <dl class="headline">
+        <div><dt>Mitarbeitende</dt><dd>{company.headcount}</dd></div>
+        <div><dt>Standorte</dt><dd>{s.locations.length}</dd></div>
+        <div><dt>Umsatz {s.year}</dt><dd>{s.revenue} <small>Mio. €</small></dd></div>
+      </dl>
+      <p class="caption">Das Unternehmen, alle Personen und sämtliche Unternehmensdaten sind fiktive Szenarioannahmen. Version {company.version} ist die gemeinsame Ausgangsbasis für die Versuche in diesem Blog.</p>
     </div>
     <Locations />
   </div>
   <nav class="chapters" aria-label="Kapitel">
     {chapters.map(([id,name],i) => <a href={'#'+id}><span>0{i+1}</span> {name}</a>)}
   </nav>
-  <section id="modell">
-    <div>
-      <h2>Geschäftsmodell</h2>
-      <p>Womit verdient die Gruppe Geld?</p>
-    </div>
-    <div>
-      <p class="lead">Ein Lebensmittelhersteller braucht Wärme für seine Produktion. Für die Gruppe kann daraus ein Bauauftrag oder eine langfristige Lieferbeziehung entstehen.</p>
-      <p>{company.customers}</p>
-      {company.businesses.map(([name,service,income],i) =>
-        <details name="bereich" open={i===0}>
-          <summary>{name}</summary>
-          <dl><dt>Leistung</dt><dd>{service}</dd>
-          <dt>Erlöse und interne Leistungen</dt><dd>{income}</dd></dl>
-        </details>
-      )}
-      <p class="note">Wenn ein Werk ein Modul für ein eigenes Bauprojekt liefert, entsteht dadurch kein zusätzlicher Umsatz mit dem Kunden.</p>
+  <section id="geschichte" class="wide">
+    <div class="label">01 · Unternehmensgeschichte</div>
+    <h2>Wie aus einem Werk eine Gruppe wurde</h2>
+    <p class="introtext">Mit jeder Erweiterung änderte sich, wie lange und über wie viele Standorte hinweg die Gruppe Informationen zu einer Anlage braucht.</p>
+    <fieldset class="time">
+      <legend>Wähle einen Zeitraum der fiktiven Entwicklung.</legend>
+      {s.history.map(([period,change,impact],i)=>(
+        <div class="era">
+          <input type="radio" id={'jahr'+i} name="jahr" checked={i===0} aria-describedby={'zeit'+i}/>
+          <label for={'jahr'+i}>{period}</label>
+          <div class="period" id={'zeit'+i}>
+            <div><small>Entwicklung</small><b>{change}</b></div>
+            <div><small>Auswirkung bis heute</small>{impact}</div>
+          </div>
+        </div>
+      ))}
+    </fieldset>
+    <details><summary>Sitz, Rechtsform und Eigentümer</summary><p>{s.ownership}</p></details>
+  </section>
+  <section id="modell" class="wide finance">
+    <div class="label">02 · Geschäftsmodell · Synthetische Zahlen {s.year}</div>
+    <h2>Vier Geschäftsbereiche, ein Auftrag</h2>
+    <p class="introtext">Ein Lebensmittelhersteller benötigt Prozesswärme. Beim Verkauf der Anlage erhält die Gruppe Zahlungen für das Projekt. Behält sie die Anlage, erzielt sie über den Wärmeliefervertrag laufende Erlöse.</p>
+    <div class="financials">
+      <div>
+        <h3>Außenumsatz nach Bereich</h3>
+        <div class="stack" aria-hidden="true">{s.divisions.map(d=><span style={`width:${d.pct}%`}>{d.share}</span>)}</div>
+        {s.divisions.map(d=>(
+          <details class="division">
+            <summary><span>{d.name}</span><b>{d.amount} Mio. €</b></summary>
+            <p>{d.service} · {d.source} · {d.share} des Außenumsatzes</p>
+          </details>
+        ))}
+        <p class="caption">Die Summe enthält nur Umsätze mit externen Kunden. Interne Lieferungen zwischen Werken zählen nicht erneut.</p>
+      </div>
+      <div class="profit">
+        <h3>Konzernergebnis</h3>
+        <dl>
+          <div><dt>EBITDA · {s.ebitdaMargin} Marge</dt><dd>{s.ebitda} Mio. €</dd></div>
+          <div><dt>Abschreibungen</dt><dd>− {s.dep} Mio. €</dd></div>
+          <div><dt>EBIT · {s.ebitMargin} Marge</dt><dd>{s.ebit} Mio. €</dd></div>
+        </dl>
+        <p>Für frühere Jahre gibt es keine Vergleichswerte. Die Margen beschreiben allein das Szenario für {s.year}.</p>
+      </div>
     </div>
   </section>
-  <section id="prozess">
-    <div><h2>Wertschöpfung</h2><p>Wie wird aus der Anfrage eine laufende Anlage?</p></div>
-    <div>
-      <p class="lead">Der Weg der Pumpe beginnt lange vor der ersten Störung. Schon in der Planung legt das Team fest, welches Bauteil es braucht.</p>
+  <section id="organisation" class="wide">
+    <div class="label">03 · Fiktives Organigramm</div>
+    <h2>Wer verantwortet was?</h2>
+    <OrgChart />
+  </section>
+  <section id="it" class="wide">
+    <div class="label">04 · IT-Organisation · Planannahmen {s.year}</div>
+    <h2>Zwischen Betrieb und Modernisierung</h2>
+    <div class="it-grid">
+      <div>
+        <p class="lead">{s.itCount} Beschäftigte verteilen sich auf {s.teams.length} IT-Teams. Das angenommene Jahresbudget beträgt {s.budget} Mio. €.</p>
+        <p>{company.context}</p>
+        <p>Das Team für Daten und KI betreut auch das Reporting. Für neue Versuche steht deshalb nur ein Teil seiner Kapazität zur Verfügung.</p>
+        <p class="caption">Die IT ist in den Standortzahlen enthalten. Ihr Budget entspricht {s.budgetShare} des Umsatzes und umfasst Personal, externe Leistungen und Sachkosten.</p>
+        <details><summary>Welche Systeme nutzt die Gruppe?</summary>
+          {company.systems.map(([domain,description]) =>
+        <details open={domain === 'Daten und Berichte'}>
+          <summary>{domain}</summary>
+          <p>{description}</p>
+          {domain === 'Daten und Berichte' && <figure class="flow">
+            <img src={daten} width="580" height="420" loading="lazy" alt={description} />
+            <figcaption>Ausgewählte Datenwege für Berichte. Welche Quelle bei einer Freigabe verbindlich ist, bleibt offen.</figcaption>
+          </figure>}
+        </details>
+      )}
+        </details>
+      </div>
+      <TeamBudget />
+    </div>
+  </section>
+  <section id="prozess" class="wide">
+    <div class="label">05 · Fiktiver Praxisfall</div>
+    <h2>Der Weg einer Pumpe</h2>
+    <p class="introtext">Stuttgart plant die Anlage, Nürnberg fertigt die Schaltschränke und Leipzig montiert Baugruppen. Wenn später eine Pumpe ausfällt, muss der Service rekonstruieren, welches Bauteil tatsächlich vor Ort ist.</p>
+    <div class="process-grid">
       <Plant />
-      <details><summary>Von der Stückliste bis zur Übergabe</summary><p>{company.process}</p></details>
+      <div>
+        {s.steps.map(([step,team,source,question],i)=>
+          <details name="prozessschritt" open={i===0}>
+            <summary>0{i+1} · {step}</summary>
+            <strong>{question}</strong>
+            <p>{team} · {source}</p>
+          </details>
+        )}
+        <p class="caption">Die Schritte zeigen, welche Informationen die Teams benötigen. Ob ihre Systeme automatisch Daten austauschen, bleibt offen.</p>
+      </div>
+    </div>
+    <div class="contract">
       <h3>Die Pumpe steht. Wer ist gefragt?</h3>
       <p>Die Störungsmeldung bleibt gleich. Wechsle den Vertrag und prüfe, welche Fragen der Service klären muss.</p>
       <fieldset>
@@ -65,36 +144,10 @@ const chapters = [
       <p class="note">Aus dem Eigentum an der Anlage allein lässt sich keine Freigabeberechtigung ableiten.</p>
     </div>
   </section>
-  <section id="organisation">
-    <div><h2>Organisation</h2><p>Wer entscheidet vor Ort?</p></div>
+  <section id="ausblick">
+    <div><div class="label">Ausblick · Szenario</div><h2>Prioritäten bis 2030</h2></div>
     <div>
-      <p class="lead">Die Zentrale gibt gemeinsame Standards vor. Ob ein einzelner Auftrag ausgeführt werden darf, muss der Service am konkreten Fall prüfen.</p>
-      <p>Für den Pumpenausfall würde ich drei Fragen getrennt beantworten. Wer sie im Einzelfall verbindlich klären darf, ist noch offen.</p>
-      <ol class="checks">
-        <li><b>Technik</b>Welches Ersatzteil passt zur eingebauten Pumpe?</li>
-        <li><b>Vertrag</b>Welche Arbeiten sind bereits vereinbart?</li>
-        <li><b>Freigabe</b>Wer darf den Auftrag auslösen?</li>
-      </ol>
-      <details open><summary>Vorstand, Konzernfunktionen und Aufsicht</summary><p>{company.organization}</p></details>
-      <a class="back" href="#standorte">Standorte und Aufgaben ansehen ↑</a>
-    </div>
-  </section>
-  <section id="it">
-    <div><h2>IT-Landschaft</h2><p>Wo liegen die Informationen?</p></div>
-    <div>
-      <p class="lead">Die Gruppe modernisiert ihre IT, während die Werke weiter produzieren. Der Pumpenfall zeigt, warum ein zentrales Datenlager allein die Frage nach der Freigabe nicht löst.</p>
-      <p>{company.context}</p>
-      {company.systems.map(([domain,description]) =>
-        <details open={domain === 'Daten und Berichte'}>
-          <summary>{domain}</summary>
-          <p>{description}</p>
-          {domain === 'Daten und Berichte' && <figure class="flow">
-            <img src={daten} width="580" height="420" loading="lazy" alt={description} />
-            <figcaption>Ausgewählte Datenwege für Berichte. Welche Quelle bei einer Freigabe verbindlich ist, bleibt offen.</figcaption>
-          </figure>}
-        </details>
-      )}
-      <aside><strong>Was noch offen ist</strong><p>{company.openQuestions}</p></aside>
+      {s.strategy.map(goal=><p>{goal}</p>)}
       <a class="cta" href={home+'#methode'}>Wie ich die Annahmen teste <span aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -114,29 +167,82 @@ const chapters = [
 <style>
   .chapters { border-block:2px solid var(--ink); padding:15px 0; flex-wrap:wrap; gap:10px 18px; font-size:16px; font-weight:600; }
   .chapters span { color:#b73720; margin-right:6px; font-size:14px; }
-  #modell { border-top:0; }
-  section > div:first-child p { margin-top:16px; color:#405772; max-width:26ch; font-size:17px; }
-  h3 { font-size:26px; line-height:1.2; color:var(--ink); letter-spacing:-.03em; margin:36px 0 12px; }
-  dl { margin:0; display:grid; grid-template-columns:36% 1fr; gap:12px; }
-  dd { margin:0; }
-  dt { font-weight:500; color:var(--ink); }
-  .note { font-size:16px; margin-top:18px; }
-  fieldset { min-width:0; margin:0; border:0; padding:0; font-size:17px; }
-  legend { font-size:14px; font-weight:600; padding:0; }
-  label { display:flex; align-items:baseline; gap:12px; cursor:pointer; padding:10px 0; border-top:1px solid var(--line); }
-  input { margin:0; accent-color:var(--ink); }
+
+  .overview { display:grid; grid-template-columns:41% 55%; gap:4%; align-items:center; padding:42px 0; }
+  .intro h1 { font-size:clamp(50px,5.6vw,82px); line-height:.98; margin:24px 0; text-wrap:balance; }
+  .intro,.overview p { color:#354c66; font-size:18px; }
+  .overview h1,.overview .lead { color:var(--ink); }
+  .overview .lead { font-size:clamp(21px,1.7vw,26px); line-height:1.2; font-weight:600; margin-bottom:14px; }
+  .headline { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding:18px 0; margin:26px 0 16px; border-block:1px solid var(--line); }
+  .headline div { display:flex; flex-direction:column-reverse; }
+  dt { font-size:14px; }
+  dd { margin:0; font-size:clamp(24px,2.4vw,36px); color:var(--ink); font-weight:bold; letter-spacing:-.04em; line-height:1.2; }
+  dd small { font-size:16px; }
+  p.caption { color:#476079; font-size:15px; line-height:1.5; margin-top:16px; }
+  section.wide { display:block; padding-block:clamp(38px,5vw,76px); }
+  #geschichte { border-top:none; }
+  h2 { margin:16px 0 24px; text-wrap:balance; }
+  .introtext { max-width:70ch; }
+  h3 { margin:0; color:var(--ink); letter-spacing:-.035em; font-size:24px; }
+  fieldset { min-width:0; border:none; padding:0; margin:0; }
+  legend { font-weight:600; color:var(--ink); font-size:16px; }
+  .time { display:grid; grid-template-columns:repeat(6,1fr); margin:30px 0; }
+  .time legend { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .era { display:contents; }
+  .era input { position:absolute; clip-path:inset(50%); width:1px; height:1px; }
+  .era label { grid-row:1; position:relative; cursor:pointer; font-weight:600; padding:10px 0 14px; color:#405772; border-bottom:2px solid var(--line); }
+  .era label:after { content:''; width:12px; height:12px; position:absolute; bottom:-7px; left:0; background:white; box-sizing:border-box; border:2px solid #6b879e; border-radius:50%; }
+  .era input:focus-visible + label { outline:2px solid #b73720; }
+  .era input:checked + label { color:#b73720; border-color:var(--accent); }
+  .era input:checked + label:after { background:var(--accent); border-color:var(--accent); }
+  .era input:not(:checked) ~ .period { display:none; }
+  .period { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:1fr 1fr; gap:6%; padding:28px 0 0; line-height:1.4; min-height:145px; }
+  .period small { display:block; margin-bottom:8px; color:#476079; }
+  .period b { font-size:clamp(20px,1.75vw,25px); color:var(--ink); letter-spacing:-.025em; }
+  .financials,.it-grid,.process-grid { display:grid; grid-template-columns:1fr 1fr; gap:6%; align-items:start; margin-top:36px; }
+  .financials { grid-template-columns:56% 38%; }
+  .stack { display:flex; margin:19px 0; }
+  .stack span { font-size:16px; font-weight:bold; color:white; padding:16px 0; text-align:center; }
+  .stack span:first-child,.division:nth-of-type(1) summary:before { background:#102747; }
+  .stack span:nth-child(2),.division:nth-of-type(2) summary:before { background:#416487; }
+  .stack span:nth-child(3),.division:nth-of-type(3) summary:before { background:#b23520; }
+  .stack span:nth-child(4),.division:nth-of-type(4) summary:before { background:#bfcedc; color:var(--ink); }
+  .division summary { display:grid; grid-template-columns:10px 1fr auto 14px; gap:12px; line-height:1.35; align-items:center; }
+  .division summary::-webkit-details-marker { display:none; }
+  .division summary:before { content:''; width:10px; height:10px; }
+  .division summary:after { content:'+'; }
+  .division[open] summary:after { content:'−'; }
+  .division p { margin-left:22px; }
+  .profit { padding:clamp(22px,3vw,42px); color:#d7e3ef; background:var(--ink); font-size:16px; }
+  .profit h3,.profit dd { color:white; }
+  .profit dl div { border-top:1px solid #506584; padding:15px 0; }
+  .profit dd { font-size:28px; margin-top:4px; }
+  .profit dl div:nth-child(2) dd { font-weight:400; font-size:21px; }
+  .contract { max-width:720px; margin:36px auto 0; }
+  .contract fieldset { font-size:17px; margin-top:22px; }
+  .contract label { display:flex; gap:12px; align-items:baseline; cursor:pointer; padding:12px 0; border-top:1px solid var(--line); }
+  .contract input { accent-color:var(--ink); }
   .answer { background:#edf2f8; padding:20px; border-left:3px solid var(--accent); }
-  .checks { display:grid; grid-template-columns:repeat(3,1fr); padding:0; gap:18px; list-style:none; margin:26px 0; }
-  .checks li { border-top:2px solid var(--ink); padding:10px 0; font-size:16px; margin:0; }
-  .checks b { color:var(--ink); display:block; font-size:19px; }
-  @media(max-width:600px) { .checks { grid-template-columns:1fr; gap:4px; } }
-  .back { display:inline-block; margin-top:20px; text-decoration:underline; text-underline-offset:4px; font-size:16px; }
-  aside p { margin-top:6px; }
-  @media(max-width:850px) {
-    .chapters { display:grid; grid-template-columns:1fr 1fr; font-size:15px; }
-    section > div:first-child p { display:none; }
-    dl { display:block; }
-    dd + dt { margin-top:10px; }
+  .note { font-size:16px; margin-top:14px; }
+  @media(max-width:950px) {
+    .overview,.financials,.it-grid,.process-grid { display:block; }
+    .intro { margin-bottom:28px; }
+    .intro h1 { font-size:clamp(44px,8vw,68px); }
+    .profit,.process-grid > div { margin-top:28px; }
+    .chapters { justify-content:start; }
+    .era label { font-size:16px; }
   }
-  @media(max-width:440px) { .chapters { grid-template-columns:1fr; } }
+  @media(max-width:700px) {
+    .overview { padding:32px 0; }
+    .time { display:block; }
+    .era label { display:block; padding:10px 0 10px 18px; border-width:1px; }
+    .era label:after { bottom:calc(50% - 6px); }
+    .period { display:block; padding:16px 0 22px 18px; }
+    .period div + div { margin-top:14px; }
+    .chapters { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:14px; }
+    .division summary { font-size:15px; gap:6px; }
+    .division b { white-space:nowrap; font-size:14px; }
+    .headline dt { font-size:13px; }
+    .stack span { font-size:14px; }
+  }
 </style>

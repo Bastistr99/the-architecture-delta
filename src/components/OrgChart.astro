@@ -1,0 +1,66 @@
+---
+import { scenario as s } from '../lib/scenario';
+const chief = s.people.find(p=>p.role===s.board.toLabel)!;
+const local = s.people.filter(p=>p!==chief && !s.leaders.some(l=>l.person===p));
+---
+<div class="chart">
+  <div class="oversight">
+    <b>{s.board.fromLabel}</b>
+    <span>{s.revision.fromLabel} <small>{s.revision.relation} an den Aufsichtsrat</small></span>
+  </div>
+  <div class="chief"><b>{chief.role} · {chief.name}</b><span>{chief.area}</span></div>
+  <div class="functions">
+    {s.leaders.map(({label,person,areas})=>(
+      <div class="branch">
+        <div class="role"><b>{label}</b>{person && <span>{person.name}</span>}</div>
+        {areas.map(area=><div class="unit">{area}</div>)}
+      </div>
+    ))}
+  </div>
+</div>
+<p>Die interne Revision berichtet unabhängig an den Aufsichtsrat. Die Landesgesellschaften verantworten ihre Projekte und Ergebnisse vor Ort. Wer einzelne Aufträge freigeben darf, regeln Vollmachten und Verträge.</p>
+<details>
+  <summary>Welche Fragen stellen sich den Führungskräften und Teams?</summary>
+  <p>Beispielfragen für die fiktiven Rollen, keine Interviewaussagen.</p>
+  <dl>
+    {[chief,...s.leaders.flatMap(l=>l.person?[l.person]:[]),...local].map(person=>(
+      <div><dt>{person.name} · {person.role}</dt><dd>{person.question}</dd></div>
+    ))}
+  </dl>
+</details>
+<style>
+  .chart { color:var(--ink); font-size:16px; line-height:1.4; padding:38px 0 20px; }
+  .oversight,.chief { position:relative; width:235px; margin:auto; text-align:center; padding:13px; box-sizing:border-box; }
+  .oversight { border:1px solid var(--ink); }
+  .oversight span { position:absolute; left:calc(100% + 52px); width:170px; top:50%; transform:translateY(-50%); text-align:left; }
+  .oversight span:before { content:""; position:absolute; width:40px; top:50%; right:calc(100% + 6px); border-top:1px dashed #40647a; }
+  small { color:#405772; display:block; }
+  .chief { background:var(--ink); color:white; margin-top:24px; }
+  .chief span,.role span { display:block; font-size:15px; }
+  .chief:before,.chief:after,.role:before { content:""; position:absolute; left:50%; bottom:100%; height:24px; border-left:1px solid #7f96af; }
+  .chief:after { top:100%; }
+  .functions { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:24px; }
+  .branch { position:relative; padding:24px 6px 0; text-align:center; }
+  .branch:before { content:""; position:absolute; inset:0 0 auto; border-top:1px solid #7f96af; }
+  .branch:first-child:before { left:50%; }
+  .branch:last-child:before { right:50%; }
+  .role { position:relative; display:grid; align-content:center; background:#e6eef6; min-height:62px; padding:6px; }
+  .unit { font-size:15px; padding:9px 6px; border-bottom:1px solid #d2dfe8; }
+  p { max-width:70ch; }
+  dl { margin:0; }
+  dl div { display:grid; grid-template-columns:35% 1fr; gap:12px; border-top:1px solid var(--line); padding:14px 0; }
+  dt { font-weight:600; color:var(--ink); }
+  dd { margin:0; }
+  @media(max-width:800px) {
+    .oversight,.chief { margin-left:0; width:100%; text-align:left; }
+    .oversight span { position:static; display:block; transform:none; width:auto; margin-top:8px; border-top:1px dashed #7f96af; padding-top:8px; }
+    .oversight span:before,.chief:after { display:none; }
+    .functions { display:block; margin:0 0 0 14px; border-left:1px solid #7f96af; }
+    .branch { text-align:left; padding:14px 0 0 18px; }
+    .branch:before,.branch:first-child:before,.branch:last-child:before { top:44px; width:18px; left:0; }
+    .role:before { display:none; }
+    .role { min-height:44px; padding:8px 12px; }
+    .unit { padding:6px 12px; }
+    dl div { display:block; }
+  }
+</style>
