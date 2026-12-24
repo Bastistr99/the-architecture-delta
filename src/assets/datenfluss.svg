@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 420" role="img" aria-label="SAP ECC, lokale MES und Legacy-CRM liefern Daten ins Data Warehouse. Ausgewählte Daten werden in den Azure-Piloten repliziert.">
+<defs>
+<marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6" fill="#102747"/>
+</marker>
+</defs>
+<g fill="#102747" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19">
+<text x="290" y="34" letter-spacing="2">ON-PREMISES</text>
+<rect x="15" y="60" width="170" height="58" fill="white" stroke="#102747"/>
+<text x="100" y="95">SAP ECC</text>
+<path d="M100 118V148H290V181" stroke="#102747" fill="none" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="205" y="60" width="170" height="58" fill="white" stroke="#102747"/>
+<text x="290" y="95">Lokale MES</text>
+<path d="M290 118V148H290V181" stroke="#102747" fill="none" stroke-width="2" marker-end="url(#tip)"/>
+<rect x="395" y="60" width="170" height="58" fill="white" stroke="#102747"/>
+<text x="480" y="95">Legacy-CRM</text>
+<path d="M480 118V148H290V181" stroke="#102747" fill="none" stroke-width="2" marker-end="url(#tip)"/>
+<path d="M290 242V334" stroke="#d74229" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#tip)"/>
+<rect x="124" y="182" width="332" height="60" fill="#102747"/>
+<text x="290" y="219" fill="white">Data Warehouse / SQL</text>
+<text x="308" y="292" text-anchor="start" fill="#b83722">Ausgewählte Daten</text>
+<rect x="124" y="336" width="332" height="60" fill="#edf2f8" stroke="#102747"/>
+<text x="290" y="372">Azure · Datenpilot</text>
+</g>
+</svg>
