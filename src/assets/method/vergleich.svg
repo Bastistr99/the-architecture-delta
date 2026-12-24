@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" font-family="Helvetica,Arial,sans-serif">
+ <defs>
+  <g id="sheet" stroke="#28486b" stroke-width="2">
+   <path d="M-105 0H65L105 40V267H-105Z" fill="#fff"/>
+   <path d="M65 0V40H105" fill="#edf2f8"/>
+   <path d="M-82 39H21" stroke-width="7"/>
+   <path d="M-82 75H77M-82 88H65M-82 101H28M-82 196H52M-82 209H81M-82 222H4" stroke="#70879f" stroke-width="3"/>
+  </g>
+ </defs>
+ <path d="M320 46V80M167 99V80H473V99" stroke="#28486b" fill="none" stroke-width="2"/>
+ <g font-weight="bold" font-size="21" text-anchor="middle" fill="#102747">
+ <text x="320" y="35">Dieselbe Störungsmeldung</text>
+ <g transform="translate(167 100)"><use href="#sheet"/><rect x="-94" y="124" width="188" height="46" fill="#dce8f4"/><path d="M-82 141H64M-82 154H20" stroke="#102747" stroke-width="4"/><text y="307">Mit Klausel</text></g>
+ <g transform="translate(473 100)"><use href="#sheet"/><rect x="-94" y="124" width="188" height="46" fill="#fff8f5" stroke="#d74229" stroke-dasharray="6 4" stroke-width="2"/><text y="155" fill="#b83722">?</text><text y="307" fill="#b83722">Ohne Klausel</text></g>
+ </g>
+</svg>

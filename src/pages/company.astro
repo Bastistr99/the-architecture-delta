@@ -1,0 +1,142 @@
+---
+import Site from '../layouts/Site.astro';
+import Locations from '../components/Locations.astro';
+import Plant from '../components/Plant.astro';
+import daten from '../assets/datenfluss.svg?url';
+import { company, home } from '../lib/company';
+
+const title = 'The Company · The Architecture Delta';
+const description = `Wie eine fiktive Energiegruppe mit ${company.headcount} Mitarbeitenden Anlagen plant, baut und betreibt. Ein Blick in die Werke, die Organisation und die IT.`;
+const chapters = [
+  ['modell','Geschäftsmodell'], ['prozess','Wertschöpfung'],
+  ['organisation','Organisation'], ['it','IT-Landschaft'],
+];
+---
+<Site {title} {description} isCompany>
+  <div class="hero">
+    <div>
+      <div class="label">Chapter 0 · Fiktive Fallstudie</div>
+      <h1>The Company</h1>
+      <p>Die Gruppe baut Energieanlagen und betreibt einen Teil davon selbst. An einem Auftrag für Prozesswärme zeige ich, wie die Arbeit in den Werken mit Entscheidungen im Service zusammenhängt.</p>
+      <div class="version">{company.version} · {company.status}</div>
+    </div>
+    <Locations />
+  </div>
+  <nav class="chapters" aria-label="Kapitel">
+    {chapters.map(([id,name],i) => <a href={'#'+id}><span>0{i+1}</span> {name}</a>)}
+  </nav>
+  <section id="modell">
+    <div>
+      <h2>Geschäftsmodell</h2>
+      <p>Womit verdient die Gruppe Geld?</p>
+    </div>
+    <div>
+      <p class="lead">Ein Lebensmittelhersteller braucht Wärme für seine Produktion. Für die Gruppe kann daraus ein Bauauftrag oder eine langfristige Lieferbeziehung entstehen.</p>
+      <p>{company.customers}</p>
+      {company.businesses.map(([name,service,income],i) =>
+        <details name="bereich" open={i===0}>
+          <summary>{name}</summary>
+          <dl><dt>Leistung</dt><dd>{service}</dd>
+          <dt>Erlöse und interne Leistungen</dt><dd>{income}</dd></dl>
+        </details>
+      )}
+      <p class="note">Wenn ein Werk ein Modul für ein eigenes Bauprojekt liefert, entsteht dadurch kein zusätzlicher Umsatz mit dem Kunden.</p>
+    </div>
+  </section>
+  <section id="prozess">
+    <div><h2>Wertschöpfung</h2><p>Wie wird aus der Anfrage eine laufende Anlage?</p></div>
+    <div>
+      <p class="lead">Der Weg der Pumpe beginnt lange vor der ersten Störung. Schon in der Planung legt das Team fest, welches Bauteil es braucht.</p>
+      <Plant />
+      <details><summary>Von der Stückliste bis zur Übergabe</summary><p>{company.process}</p></details>
+      <h3>Die Pumpe steht. Wer ist gefragt?</h3>
+      <p>Die Störungsmeldung bleibt gleich. Wechsle den Vertrag und prüfe, welche Fragen der Service klären muss.</p>
+      <fieldset>
+        <legend>Vertragsweg</legend>
+        {company.contracts.map(([path], i) => (
+          <label><input type="radio" name="vertrag" value={i} checked={i===0}/>{path}</label>
+        ))}
+        <div aria-live="polite" aria-atomic="true">
+          {company.contracts.map(([,owner,question],i) =>
+            <div class="answer" hidden={i!==0}><p>{owner}</p><strong>{question}</strong></div>
+          )}
+        </div>
+      </fieldset>
+      <p class="note">Aus dem Eigentum an der Anlage allein lässt sich keine Freigabeberechtigung ableiten.</p>
+    </div>
+  </section>
+  <section id="organisation">
+    <div><h2>Organisation</h2><p>Wer entscheidet vor Ort?</p></div>
+    <div>
+      <p class="lead">Die Zentrale gibt gemeinsame Standards vor. Ob ein einzelner Auftrag ausgeführt werden darf, muss der Service am konkreten Fall prüfen.</p>
+      <p>Für den Pumpenausfall würde ich drei Fragen getrennt beantworten. Wer sie im Einzelfall verbindlich klären darf, ist noch offen.</p>
+      <ol class="checks">
+        <li><b>Technik</b>Welches Ersatzteil passt zur eingebauten Pumpe?</li>
+        <li><b>Vertrag</b>Welche Arbeiten sind bereits vereinbart?</li>
+        <li><b>Freigabe</b>Wer darf den Auftrag auslösen?</li>
+      </ol>
+      <details open><summary>Vorstand, Konzernfunktionen und Aufsicht</summary><p>{company.organization}</p></details>
+      <a class="back" href="#standorte">Standorte und Aufgaben ansehen ↑</a>
+    </div>
+  </section>
+  <section id="it">
+    <div><h2>IT-Landschaft</h2><p>Wo liegen die Informationen?</p></div>
+    <div>
+      <p class="lead">Die Gruppe modernisiert ihre IT, während die Werke weiter produzieren. Der Pumpenfall zeigt, warum ein zentrales Datenlager allein die Frage nach der Freigabe nicht löst.</p>
+      <p>{company.context}</p>
+      {company.systems.map(([domain,description]) =>
+        <details open={domain === 'Daten und Berichte'}>
+          <summary>{domain}</summary>
+          <p>{description}</p>
+          {domain === 'Daten und Berichte' && <figure class="flow">
+            <img src={daten} width="580" height="420" loading="lazy" alt={description} />
+            <figcaption>Ausgewählte Datenwege für Berichte. Welche Quelle bei einer Freigabe verbindlich ist, bleibt offen.</figcaption>
+          </figure>}
+        </details>
+      )}
+      <aside><strong>Was noch offen ist</strong><p>{company.openQuestions}</p></aside>
+      <a class="cta" href={home+'#methode'}>Wie ich die Annahmen teste <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const options = document.querySelectorAll<HTMLInputElement>('input[name="vertrag"]');
+  const answers = document.querySelectorAll<HTMLElement>('.answer');
+  function updateContract() {
+    answers.forEach((answer,i) => answer.hidden = !options[i].checked);
+  }
+  options.forEach(input => input.addEventListener('change',updateContract));
+  window.addEventListener('pageshow',updateContract);
+  updateContract();
+</script>
+
+<style>
+  .chapters { border-block:2px solid var(--ink); padding:15px 0; flex-wrap:wrap; gap:10px 18px; font-size:16px; font-weight:600; }
+  .chapters span { color:#b73720; margin-right:6px; font-size:14px; }
+  #modell { border-top:0; }
+  section > div:first-child p { margin-top:16px; color:#405772; max-width:26ch; font-size:17px; }
+  h3 { font-size:26px; line-height:1.2; color:var(--ink); letter-spacing:-.03em; margin:36px 0 12px; }
+  dl { margin:0; display:grid; grid-template-columns:36% 1fr; gap:12px; }
+  dd { margin:0; }
+  dt { font-weight:500; color:var(--ink); }
+  .note { font-size:16px; margin-top:18px; }
+  fieldset { min-width:0; margin:0; border:0; padding:0; font-size:17px; }
+  legend { font-size:14px; font-weight:600; padding:0; }
+  label { display:flex; align-items:baseline; gap:12px; cursor:pointer; padding:10px 0; border-top:1px solid var(--line); }
+  input { margin:0; accent-color:var(--ink); }
+  .answer { background:#edf2f8; padding:20px; border-left:3px solid var(--accent); }
+  .checks { display:grid; grid-template-columns:repeat(3,1fr); padding:0; gap:18px; list-style:none; margin:26px 0; }
+  .checks li { border-top:2px solid var(--ink); padding:10px 0; font-size:16px; margin:0; }
+  .checks b { color:var(--ink); display:block; font-size:19px; }
+  @media(max-width:600px) { .checks { grid-template-columns:1fr; gap:4px; } }
+  .back { display:inline-block; margin-top:20px; text-decoration:underline; text-underline-offset:4px; font-size:16px; }
+  aside p { margin-top:6px; }
+  @media(max-width:850px) {
+    .chapters { display:grid; grid-template-columns:1fr 1fr; font-size:15px; }
+    section > div:first-child p { display:none; }
+    dl { display:block; }
+    dd + dt { margin-top:10px; }
+  }
+  @media(max-width:440px) { .chapters { grid-template-columns:1fr; } }
+</style>

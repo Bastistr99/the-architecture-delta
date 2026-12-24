@@ -1,0 +1,84 @@
+---
+import pump from '../assets/method/pumpe.svg?url';
+import clause from '../assets/method/klausel.svg?url';
+import comparison from '../assets/method/vergleich.svg?url';
+import proposal from '../assets/method/entscheidung.svg?url';
+
+const steps = [
+  {
+    title: 'Den Anwendungsfall finden',
+    description: 'KI-Agenten können Aufträge vorbereiten. Beim Ausfall einer Pumpe braucht der Service aber mehr als eine Ersatzteilnummer. Wer darf den Austausch beauftragen?',
+    graphic: pump,
+    alt: 'Technische Zeichnung der Pumpe mit Motor und Kupplung',
+    caption: 'Ausgangspunkt · Störung beim Kunden',
+  },
+  {
+    title: 'Die Annahme formulieren',
+    description: 'Meine Vermutung ist, dass ein Agent seltener eine Zuständigkeit erfindet, wenn er für jede Antwort die Vertragsklausel angeben muss und ausdrücklich nachfragen darf.',
+    graphic: clause,
+    alt: 'Ein hervorgehobener Absatz im Wartungsvertrag',
+    caption: 'Hypothese · Eine Quelle für jede Freigabe',
+  },
+  {
+    title: 'Den Unterschied testen',
+    description: 'Ich würde dieselbe Störung mit zwei Vertragsfassungen testen. Nur eine nennt die zuständige Rolle. Für beide vergleiche ich die Antworten mit und ohne Pflicht zur Quellenangabe. Wie oft nennt der Agent eine Rolle ohne Beleg?',
+    graphic: comparison,
+    alt: 'Zwei Vertragskopien zur selben Störung. In einer fehlt die Freigabeklausel.',
+    caption: 'Versuchsplan · Zwei Vertragsfassungen',
+  },
+  {
+    title: 'Die Architektur hinterfragen',
+    description: 'Wenn der Agent trotz Quellenpflicht eine Rolle erfindet, würde ich im nächsten Versuch eine separate Berechtigungsprüfung ergänzen. Die Entscheidung über den Auftrag bliebe bei einem Menschen.',
+    graphic: proposal,
+    alt: 'Vorschlag für den Ablauf. Ohne Beleg folgt eine Rückfrage. Mit Beleg entscheidet eine berechtigte Person.',
+    caption: 'Vorschlag · Zusätzliche Prüfung vor der Entscheidung',
+  },
+];
+---
+<fieldset>
+  <legend>Beispiel für einen geplanten Versuch</legend>
+  {steps.map(({title,description,graphic,alt,caption},i) => (
+    <div class="step">
+      <input type="radio" name="schritt" id={'schritt-'+i} checked={i===0} aria-describedby={'beschreibung-'+i}/>
+      <label for={'schritt-'+i}>
+        <span class="num">0{i+1}</span>{title}<span class="mark" aria-hidden="true"></span>
+      </label>
+      <p id={'beschreibung-'+i}>{description}</p>
+      <figure>
+        <img src={graphic} alt={alt} width="640" height="450" />
+        <figcaption>{caption}</figcaption>
+      </figure>
+    </div>
+  ))}
+</fieldset>
+<style>
+  fieldset { margin:32px 0 0; padding:0; border:0; min-width:0; position:relative; }
+  input,legend { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+  .step { width:47%; border-top:1px solid var(--line); }
+  .step:last-child { border-bottom:1px solid var(--line); }
+  label { display:grid; align-items:center; grid-template-columns:2.5rem 1fr 22px; gap:8px; cursor:pointer; padding:20px 0; font-size:clamp(19px,1.6vw,24px); line-height:1.25; font-weight:600; letter-spacing:-.025em; }
+  label:hover, input:checked + label .num { color:#b83722; }
+  .num { font-size:15px; font-weight:500; font-variant-numeric:tabular-nums; color:#536d89; }
+  .mark { justify-self:center; width:8px; height:8px; border-top:2px solid; border-right:2px solid; transform:rotate(45deg); }
+  input:checked + label .mark { background:var(--accent); width:10px; height:10px; border:none; border-radius:50%; }
+  input:focus-visible + label { outline:2px solid #b83722; outline-offset:3px; }
+  .step:has(:checked) { border-top:2px solid var(--ink); }
+  input:not(:checked) ~ :is(p,figure) { display:none; }
+  p { margin:-3px 16px 24px 48px; color:#354c66; font-size:18px; line-height:1.6; }
+  figure { margin:0; position:absolute; right:0; top:0; width:48%; height:100%; display:grid; grid-template-rows:minmax(0,1fr) auto; text-align:center; }
+  img { display:block; width:100%; height:100%; object-fit:contain; }
+  figcaption { font-size:14px; color:#405772; margin-top:12px; }
+  @media(max-width:850px) {
+    .step { width:100%; }
+    label { padding:17px 0; grid-template-columns:26px 1fr 18px; }
+    p { margin:0 0 16px 34px; font-size:17px; }
+    figure { position:static; width:100%; height:auto; margin-bottom:22px; display:block; }
+    img { height:auto; max-width:440px; margin:auto; }
+    .mark { transform:rotate(135deg); }
+  }
+  @media print {
+    .step { width:100%; break-inside:avoid; }
+    .step input:not(:checked) ~ :is(p,figure), figure { display:block; position:static; width:100%; height:auto; }
+    img { max-height:220px; }
+  }
+</style>

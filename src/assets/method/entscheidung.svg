@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 450" font-family="Helvetica,Arial,sans-serif">
+ <defs>
+  <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#28486b"/></marker>
+ </defs>
+ <g stroke="#28486b" fill="none" stroke-width="2.5" marker-end="url(#tip)">
+  <path d="M320 90V141"/><path d="M320 229V296"/><path d="M160 185H121V296"/>
+ </g>
+ <g fill="#102747" text-anchor="middle" font-size="21">
+  <rect x="190" y="26" width="260" height="64" fill="#102747"/><text x="320" y="65" fill="#fff">Auftragsentwurf</text>
+  <rect x="160" y="144" width="320" height="85" fill="#fff8f5" stroke="#d74229" stroke-width="2"/>
+  <text x="320" y="180" font-weight="bold">Berechtigung</text><text x="320" y="206" font-weight="bold">belegt?</text>
+  <text x="77" y="267" fill="#b83722">Nein</text><text x="348" y="267">Ja</text>
+  <rect x="23" y="299" width="196" height="83" fill="#fff" stroke="#28486b" stroke-width="2"/>
+  <text x="121" y="348">Rückfrage</text>
+  <rect x="251" y="299" width="365" height="83" fill="#edf2f8" stroke="#28486b" stroke-width="2"/>
+  <text x="433" y="333">Berechtigte Person</text><text x="433" y="359">entscheidet</text>
+ </g>
+</svg>

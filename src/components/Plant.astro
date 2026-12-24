@@ -1,49 +1,78 @@
 ---
 import werk from '../assets/werk.svg?url';
-import daten from '../assets/datenfluss.svg?url';
 
 const stations = [
-  { x: 25, y: 44, name: 'Planung', text: 'In Stuttgart entwirft das Team die Anlage und legt fest, welche Bauteile benötigt werden.' },
-  { x: 48, y: 28, name: 'Fertigung', text: 'Die Werke fertigen und montieren die Module. Die Stückliste aus der Planung wird zum Arbeitsauftrag.' },
-  { x: 64, y: 64, name: 'Service', text: 'Fällt eine Pumpe aus, muss das Serviceteam wissen, wem die Anlage gehört und was der Vertrag abdeckt.' },
+  {
+    x: 25, y: 44, name: 'Planung',
+    text: 'Das Team in Stuttgart hält die Bauteile in einer Stückliste fest. Der Einkauf nutzt sie, um Material zu beschaffen.',
+    question: 'Welche Pumpe war ursprünglich vorgesehen?',
+  },
+  {
+    x: 48, y: 28, name: 'Fertigung',
+    text: 'Die Werke fertigen die Module und prüfen sie vor der Auslieferung. Bei Mängeln bessert das Team nach und prüft erneut.',
+    question: 'Wo ist dokumentiert, welche Pumpe tatsächlich eingebaut wurde?',
+  },
+  {
+    x: 64, y: 64, name: 'Service',
+    text: 'Der Service prüft die Störungsmeldung, die Angaben zur Anlage und den Wartungsvertrag.',
+    question: 'Welche Arbeiten deckt der Vertrag ab und wessen Zustimmung ist nötig?',
+  },
+  {
+    x: 79, y: 47, name: 'Anlagenbetrieb',
+    text: 'Kauft der Kunde Wärme, bleibt die Gruppe für die Versorgung verantwortlich.',
+    question: 'Welche Lieferzusage ist bei der Störung betroffen?',
+  },
 ];
 ---
-<figure aria-label="Einblicke ins Unternehmen">
+<figure class="plant" aria-label="Vier Aufgaben der Unternehmensgruppe">
   <div class="scene">
-    <img src={werk} width="710" height="488" alt="Schematische Werksansicht mit Bürogebäude, Fertigungshallen und Energieanlagen" />
-    <img class="data" src={daten} width="580" height="420" alt="Das zentrale Datenlager sammelt Daten aus SAP ECC, Fertigung und Vertrieb. Ausgewählte Daten gehen an ein Pilotprojekt in Azure." />
+    <img src={werk} width="710" height="488" alt="Die Zeichnung fasst mehrere Standorte in einem fiktiven Werk zusammen." />
     {stations.map(({x,y,name},i) => (
-      <button style={`left:${x}%;top:${y}%`} aria-label={name} aria-pressed="false">{i+1}</button>
+      <button style={`left:${x}%;top:${y}%`} aria-label={`Station ${i+1} · ${name}`} aria-pressed="false">{i+1}</button>
     ))}
   </div>
   <figcaption>
     <div class="switch">
       <button aria-pressed="true">Werksansicht</button>
-      <button aria-pressed="false">Datenfluss</button>
+      <button aria-pressed="false">Datenfragen</button>
     </div>
-    <div aria-live="polite">
-      <span class="hint">Wähle einen Punkt und erkunde das Werk.</span>
-      {stations.map(({name,text}) => <span hidden><b>{name}</b> · {text}</span>)}
-      <span hidden>Die Daten aus Fertigung, Vertrieb und Warenwirtschaft laufen zentral zusammen. Nur ein Teil davon gelangt in die Cloud.</span>
+    <div aria-live="polite" aria-atomic="true">
+      <span class="hint">Die Zeichnung vereint mehrere Standorte. Wähle einen Punkt, um die Aufgabe des Teams zu entdecken.</span>
+      {stations.map(({name,text,question}) => (
+        <span hidden><b>{name}</b> · <span>{text}</span><span hidden>{question}</span></span>
+      ))}
     </div>
-    <noscript>Die Zeichnung zeigt ein fiktives Werk der Gruppe.</noscript>
+    <noscript>Die Zeichnung vereint mehrere Standorte der Gruppe.</noscript>
   </figcaption>
 </figure>
 
 <script>
-  for (const figure of document.querySelectorAll('figure:has(.scene)')) {
+  for (const figure of document.querySelectorAll('.plant')) {
     const pins = figure.querySelectorAll<HTMLButtonElement>('.scene button');
     const modes = figure.querySelectorAll<HTMLButtonElement>('.switch button');
-    const notes = figure.querySelectorAll('figcaption span');
-    function select(index: number) {
-      const data = index === pins.length + 1;
-      figure.classList.toggle('show-data', data);
-      modes.forEach((button,i) => button.setAttribute('aria-pressed', String(i === Number(data))));
-      pins.forEach((pin,i) => pin.setAttribute('aria-pressed', String(i+1 === index)));
-      notes.forEach((note,i) => note.hidden = index !== i);
+    const notes = figure.querySelectorAll<HTMLElement>('[aria-live] > span');
+    let station = -1;
+    let mode = 0;
+
+    function update() {
+      modes.forEach((button,i) => button.setAttribute('aria-pressed', String(i === mode)));
+      notes[0].hidden = station !== -1;
+      pins.forEach((pin,i) => {
+        pin.setAttribute('aria-pressed', String(i === station));
+        const note = notes[i+1];
+        note.querySelectorAll('span').forEach((part,j) => part.hidden = j !== mode);
+        note.hidden = i !== station;
+      });
     }
-    pins.forEach((pin,i) => pin.onclick = () => select(pin.getAttribute('aria-pressed') === 'true' ? 0 : i+1));
-    modes.forEach((button,i) => button.onclick = () => select(i ? pins.length+1 : 0));
+    pins.forEach((pin,i) => pin.onclick = () => {
+      station = i;
+      update();
+    });
+    modes.forEach((button,i) => button.onclick = () => {
+      mode = i;
+      if (mode === 1 && station === -1) station = 0;
+      update();
+    });
     figure.classList.add('ready');
   }
 </script>
@@ -52,8 +81,7 @@ const stations = [
   figure { margin:0; min-width:0; }
   .scene { position:relative; aspect-ratio:710/488; }
   img { display:block; width:100%; height:100%; object-fit:contain; }
-  .data, .show-data img:first-child, .show-data .scene button, figure:not(.ready) :is(button,.hint) { display:none; }
-  .show-data .data { display:block; }
+  figure:not(.ready) :is(button,.hint) { display:none; }
   button { cursor:pointer; border:0; font:inherit; color:inherit; background:transparent; }
   .scene button {
     position:absolute; transform:translate(-50%,-50%); width:36px; height:36px;
@@ -66,6 +94,6 @@ const stations = [
   .switch button { padding:10px 0 6px; border-bottom:2px solid transparent; }
   .switch button[aria-pressed=true] { color:var(--ink); font-weight:bold; border-color:var(--accent); }
   .switch button:hover { color:#b73720; }
-  [aria-live] { min-height:3em; }
-  @media(max-width:550px) { [aria-live] { min-height:4.5em; } }
+  [aria-live] { min-height:4.5em; }
+  @media(max-width:420px) { [aria-live] { min-height:6em; } }
 </style>
